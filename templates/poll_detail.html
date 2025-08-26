@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>{{ poll.question }}</h3>
+
+{% if not poll.is_active %}
+  <p><span class="badge bg-danger">Closed</span></p>
+{% else %}
+  <p><span class="badge bg-success">Active</span></p>
+{% endif %}
+
+{% if not poll.is_active %}
+<div class="alert alert-warning">This poll is inactive. You can still view results.</div>
+{% endif %}
+
+{% if has_voted %}
+<div class="alert alert-info">You have already voted on this poll.</div>
+<a class="btn btn-secondary mt-3" href="{{ url_for('list_polls') }}">Back to Polls</a>
+{% else %}
+<form method="post" class="mt-3">
+  {% for opt in poll.options %}
+  <div class="form-check">
+    <input class="form-check-input" type="radio" name="option_id" id="opt{{ opt.id }}" value="{{ opt.id }}" required>
+    <label class="form-check-label" for="opt{{ opt.id }}">
+      {{ opt.text }}
+    </label>
+  </div>
+  {% endfor %}
+  <button class="btn btn-primary mt-3" {% if not poll.is_active %}disabled{% endif %}>Submit Vote</button>
+  <a class="btn btn-outline-secondary mt-3" href="{{ url_for('results', poll_id=poll.id) }}">View Results</a>
+</form>
+{% endif %}
+{% endblock %}

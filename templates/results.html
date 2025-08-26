@@ -1,0 +1,62 @@
+
+{% extends "base.html" %}
+{% block content %}
+<h3>Results: {{ poll.question }}</h3>
+{% if current_user.is_authenticated and current_user.is_admin %}  {# new #}
+  <div class="text-center my-3">
+    <a href="{{ url_for('export_poll', poll_id=poll.id) }}" class="btn btn-success">
+      Export as CSV
+    </a>
+  </div>
+{% endif %}
+<div class="row">
+  <div class="col-md-6">
+    <canvas id="pieChart"></canvas>
+  </div>
+  <div class="col-md-6">
+    <h5>Breakdown</h5>
+    <table class="table">
+      <thead><tr><th>Option</th><th>Votes</th><th>%</th></tr></thead>
+      <tbody>
+        {% for i in range(percentages|length) %}
+        <tr>
+          <td>{{ (labels|safe) | replace('\"','"') | safe and '' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  const labels = {{ labels|safe }};
+  const values = {{ values|safe }};
+  const percentages = {{ percentages|tojson }};
+
+  // Fill the breakdown table
+  const tbody = document.querySelector('table tbody');
+  tbody.innerHTML = '';
+  for (let i = 0; i < labels.length; i++) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${labels[i]}</td><td>${values[i]}</td><td>${percentages[i]}%</td>`;
+    tbody.appendChild(tr);
+  }
+  const total = {{ total }};
+  const trTotal = document.createElement('tr');
+  trTotal.className = 'table-secondary';
+  trTotal.innerHTML = `<td><strong>Total</strong></td><td><strong>${total}</strong></td><td></td>`;
+  tbody.appendChild(trTotal);
+
+  // Chart
+  const ctx = document.getElementById('pieChart');
+  new Chart(ctx, {
+    type: 'pie',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: values
+      }]
+    }
+  });
+</script>
+{% endblock %}
